@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Budget — Mathieu&Co</title>
+<style>
+  :root{
+    --ebene:#1A1A1A;
+    --ebene-2:#242322;
+    --sable:#C8B89A;
+    --sable-soft:#E8DFCB;
+    --blanc:#F5F3EE;
+    --sauge:#6B8068;
+    --sauge-soft:#DCE5D8;
+    --terracotta:#B85C4A;
+    --terracotta-soft:#F2DDD6;
+    --border:#3A3836;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:var(--ebene);
+    color:var(--blanc);
+    font-family:Arial,Calibri,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    min-height:100vh;
+  }
+  body{
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 70px) env(safe-area-inset-left);
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 16px;}
+
+  header.top{
+    padding:28px 16px 18px;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+  }
+  header.top .brand{
+    font-family:Georgia,serif;
+    font-size:22px;
+    letter-spacing:0.5px;
+    color:var(--sable);
+  }
+  header.top .tagline{
+    font-size:11px;
+    color:#8a8782;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    margin-top:4px;
+  }
+
+  .month-switch{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:16px 16px 0;
+    gap:12px;
+  }
+  .month-switch button{
+    background:none;border:1px solid var(--border);color:var(--sable);
+    width:36px;height:36px;border-radius:50%;font-size:16px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .month-switch .month-label{
+    font-family:Georgia,serif;font-size:17px;text-align:center;flex:1;
+  }
+  .month-switch .month-sub{
+    font-size:11px;color:#8a8782;text-align:center;display:block;margin-top:2px;
+  }
+
+  .gauge-card{
+    margin:18px 16px 0;
+    background:var(--ebene-2);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:20px 18px;
+  }
+  .gauge-row{display:flex;align-items:baseline;justify-content:space-between;}
+  .gauge-label{font-size:12px;color:#a8a59f;letter-spacing:0.5px;text-transform:uppercase;}
+  .gauge-state{
+    font-size:11px;padding:3px 10px;border-radius:20px;font-weight:bold;letter-spacing:0.3px;
+  }
+  .gauge-state.tight{background:var(--terracotta-soft);color:var(--terracotta);}
+  .gauge-state.ok{background:var(--sauge-soft);color:var(--sauge);}
+  .gauge-amount{
+    font-family:Georgia,serif;font-size:34px;margin-top:6px;
+  }
+  .gauge-amount.tight{color:#E0A294;}
+  .gauge-amount.ok{color:#A9C2A4;}
+  .gauge-bar-track{
+    margin-top:14px;height:8px;border-radius:4px;background:#34322F;overflow:hidden;
+  }
+  .gauge-bar-fill{height:100%;border-radius:4px;transition:width .3s ease;}
+  .gauge-foot{display:flex;justify-content:space-between;font-size:11px;color:#8a8782;margin-top:8px;}
+
+  .section-title{
+    margin:24px 16px 10px;
+    font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8a8782;
+  }
+
+  .row-card{
+    margin:0 16px 8px;
+    background:var(--ebene-2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:13px 16px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .row-card .left{display:flex;align-items:center;gap:12px;}
+  .row-card .icon{
+    width:32px;height:32px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;flex-shrink:0;
+  }
+  .icon.salaire{background:var(--sauge-soft);color:var(--sauge);}
+  .icon.epargne{background:#DDE3F0;color:#4D6A9E;}
+  .icon.loyer{background:var(--sable-soft);color:#8A7752;}
+  .icon.internet{background:#E2E0DB;color:#6b6862;}
+  .icon.vie{background:#E2E0DB;color:#6b6862;}
+  .icon.projet{background:#EADBE0;color:#8A4D63;}
+  .row-card .name{font-size:14px;}
+  .row-card .sub{font-size:11px;color:#8a8782;margin-top:1px;}
+  .row-card .amount{font-size:14px;font-weight:bold;white-space:nowrap;}
+  .amount.neg{color:#E0A294;}
+  .amount.pos{color:#A9C2A4;}
+
+  .toggle-pill{
+    display:inline-flex;border:1px solid var(--border);border-radius:20px;overflow:hidden;
+    margin:0 16px 14px;
+  }
+  .toggle-pill button{
+    flex:1;background:none;border:none;color:#a8a59f;font-size:12px;padding:8px 0;
+  }
+  .toggle-pill button.active{background:var(--sable);color:var(--ebene);font-weight:bold;}
+
+  .add-form{
+    margin:0 16px 8px;
+    background:var(--ebene-2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px 16px;
+    display:none;
+  }
+  .add-form.open{display:block;}
+  .add-form label{font-size:11px;color:#8a8782;display:block;margin-bottom:4px;margin-top:10px;}
+  .add-form label:first-child{margin-top:0;}
+  .add-form select,.add-form input{
+    width:100%;background:var(--ebene);border:1px solid var(--border);color:var(--blanc);
+    border-radius:8px;padding:10px 12px;font-size:14px;
+  }
+  .add-form .btn-row{display:flex;gap:8px;margin-top:14px;}
+  .add-form button.submit{
+    flex:1;background:var(--sable);color:var(--ebene);border:none;border-radius:8px;
+    padding:11px 0;font-weight:bold;font-size:13px;
+  }
+  .add-form button.cancel{
+    background:none;border:1px solid var(--border);color:#a8a59f;border-radius:8px;
+    padding:11px 16px;font-size:13px;
+  }
+
+  .fab{
+    position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));right:20px;
+    width:54px;height:54px;border-radius:50%;
+    background:var(--sable);color:var(--ebene);border:none;
+    font-size:24px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 14px rgba(0,0,0,0.4);
+    z-index:50;
+  }
+
+  .reminders-card{
+    margin:0 16px 8px;background:var(--ebene-2);border:1px solid var(--border);
+    border-radius:12px;padding:14px 16px;
+  }
+  .reminders-card .r-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:9px 0;border-bottom:1px solid var(--border);
+  }
+  .reminders-card .r-row:last-child{border-bottom:none;}
+  .reminders-card .r-name{font-size:13px;}
+  .reminders-card .r-sub{font-size:11px;color:#8a8782;margin-top:1px;}
+  .switch{
+    width:42px;height:24px;border-radius:12px;background:#3A3836;position:relative;border:none;flex-shrink:0;
+  }
+  .switch.on{background:var(--sauge);}
+  .switch .knob{
+    width:18px;height:18px;border-radius:50%;background:var(--blanc);position:absolute;top:3px;left:3px;
+    transition:left .2s ease;
+  }
+  .switch.on .knob{left:21px;}
+
+  .empty{
+    text-align:center;padding:30px 20px;color:#6b6862;font-size:13px;
+  }
+
+  .footnote{
+    text-align:center;font-size:11px;color:#6b6862;padding:24px 16px 10px;
+  }
+
+  .toast{
+    position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    background:var(--sable);color:var(--ebene);padding:10px 18px;border-radius:20px;
+    font-size:13px;font-weight:bold;opacity:0;transition:opacity .25s ease;pointer-events:none;
+    z-index:100;white-space:nowrap;
+  }
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Mathieu&amp;Co</div>
+  <div class="tagline">Budget perso</div>
+</header>
+
+<div class="month-switch">
+  <button id="prevMonth" aria-label="Mois précédent">&#8249;</button>
+  <div>
+    <div class="month-label" id="monthLabel">Juin 2026</div>
+    <span class="month-sub" id="monthSub">Chargement…</span>
+  </div>
+  <button id="nextMonth" aria-label="Mois suivant">&#8250;</button>
+</div>
+
+<div class="gauge-card">
+  <div class="gauge-row">
+    <span class="gauge-label">Reste disponible</span>
+    <span class="gauge-state ok" id="gaugeState">ok</span>
+  </div>
+  <div class="gauge-amount ok" id="gaugeAmount">0 f</div>
+  <div class="gauge-bar-track"><div class="gauge-bar-fill" id="gaugeBar" style="width:0%;background:var(--sauge);"></div></div>
+  <div class="gauge-foot">
+    <span id="gaugeIn">Entrées 0 f</span>
+    <span id="gaugeOut">Sorties 0 f</span>
+  </div>
+</div>
+
+<div class="section-title">Transactions du mois</div>
+<div id="txList"></div>
+
+<button class="fab" id="fabAdd" aria-label="Ajouter une transaction">+</button>
+
+<div class="add-form" id="addForm">
+  <label for="txType">Type</label>
+  <div class="toggle-pill" id="typeToggle" style="margin:0;">
+    <button type="button" data-type="depense" class="active">Dépense</button>
+    <button type="button" data-type="revenu">Revenu</button>
+  </div>
+
+  <label for="txCat">Catégorie</label>
+  <select id="txCat"></select>
+
+  <label for="txAmount">Montant (f CFA)</label>
+  <input type="number" id="txAmount" placeholder="Ex. 35000" inputmode="numeric">
+
+  <label for="txNote">Note (optionnel)</label>
+  <input type="text" id="txNote" placeholder="Ex. Carburant moto">
+
+  <div class="btn-row">
+    <button class="cancel" id="cancelAdd">Annuler</button>
+    <button class="submit" id="saveTx">Enregistrer</button>
+  </div>
+</div>
+
+<div class="section-title">Rappels</div>
+<div class="reminders-card" id="remindersCard"></div>
+
+<div class="footnote">Données stockées sur cet appareil uniquement.</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var CATS = {
+    salaire:{label:'Salaire', icon:'&#36;', cls:'salaire', type:'revenu'},
+    epargne:{label:'Épargne', icon:'&#9737;', cls:'epargne', type:'depense'},
+    loyer:{label:'Loyer', icon:'&#8962;', cls:'loyer', type:'depense'},
+    internet:{label:'Internet', icon:'&#9737;', cls:'internet', type:'depense'},
+    vie:{label:'Nourriture / carburant', icon:'&#9737;', cls:'vie', type:'depense'},
+    projet:{label:'Projet (VPS / outils)', icon:'&#9737;', cls:'projet', type:'depense'},
+    autre_revenu:{label:'Autre revenu', icon:'&#36;', cls:'salaire', type:'revenu'},
+    autre_depense:{label:'Autre dépense', icon:'&#9737;', cls:'vie', type:'depense'}
+  };
+  var ICONS = {
+    salaire:'<i class="ti">&#9650;</i>', epargne:'E', loyer:'L', internet:'I', vie:'V', projet:'P', autre_revenu:'+', autre_depense:'-'
+  };
+
+  var state = { months:{}, reminders:null };
+  var curKey = monthKey(new Date());
+
+  function monthKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+  function monthLabelFr(key){
+    var parts = key.split('-'); var y=parts[0], m=parseInt(parts[1],10);
+    var noms=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+    return noms[m-1]+' '+y;
+  }
+  function fmt(n){
+    n = Math.round(n);
+    return n.toLocaleString('fr-FR')+' f';
+  }
+  function shiftMonth(key, delta){
+    var parts = key.split('-'); var y=parseInt(parts[0],10), m=parseInt(parts[1],10);
+    m += delta;
+    while(m>12){m-=12;y++;}
+    while(m<1){m+=12;y--;}
+    return y+'-'+String(m).padStart(2,'0');
+  }
+
+  function ensureMonth(key){
+    if(!state.months[key]) state.months[key] = { tx: [] };
+    return state.months[key];
+  }
+
+  async function loadAll(){
+    try{
+      var res = await window.storage.get('budget-state', false);
+      if(res && res.value){
+        var parsed = JSON.parse(res.value);
+        state.months = parsed.months || {};
+        state.reminders = parsed.reminders || null;
+      }
+    }catch(e){ /* no data yet */ }
+    if(!state.reminders){
+      state.reminders = {
+        rentPaying: true,
+        rentReminder: true,
+        dailyReminder: true
+      };
+    }
+    render();
+  }
+
+  async function saveAll(){
+    try{
+      await window.storage.set('budget-state', JSON.stringify(state), false);
+    }catch(e){ console.error('save failed', e); }
+  }
+
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 1600);
+  }
+
+  function computeRentNote(){
+    // Cycle loyer 6 mois sur 12, alterné avec le frère.
+    // On affiche juste un indicateur informatif basé sur le mois en cours; l'utilisateur ajuste via les transactions.
+    return null;
+  }
+
+  function render(){
+    document.getElementById('monthLabel').textContent = monthLabelFr(curKey);
+    var m = ensureMonth(curKey);
+    var revenus = 0, depenses = 0;
+    m.tx.forEach(function(t){
+      if(t.type==='revenu') revenus += t.amount;
+      else depenses += t.amount;
+    });
+    var reste = revenus - depenses;
+    document.getElementById('gaugeIn').textContent = 'Entrées '+fmt(revenus);
+    document.getElementById('gaugeOut').textContent = 'Sorties '+fmt(depenses);
+    document.getElementById('gaugeAmount').textContent = fmt(reste);
+
+    var stateEl = document.getElementById('gaugeState');
+    var amountEl = document.getElementById('gaugeAmount');
+    var barEl = document.getElementById('gaugeBar');
+    var isTight = revenus>0 ? (reste / revenus) < 0.15 : reste < 0;
+    if(reste < 0) isTight = true;
+
+    stateEl.className = 'gauge-state '+(isTight?'tight':'ok');
+    stateEl.textContent = isTight ? 'mois serré' : 'confortable';
+    amountEl.className = 'gauge-amount '+(isTight?'tight':'ok');
+    var pct = revenus>0 ? Math.max(0,Math.min(100, (reste/revenus)*100)) : 0;
+    barEl.style.width = pct+'%';
+    barEl.style.background = isTight ? 'var(--terracotta)' : 'var(--sauge)';
+
+    var subEl = document.getElementById('monthSub');
+    subEl.textContent = m.tx.length+' transaction'+(m.tx.length===1?'':'s');
+
+    var list = document.getElementById('txList');
+    if(m.tx.length===0){
+      list.innerHTML = '<div class="empty">Aucune transaction ce mois-ci.<br>Touche + pour en ajouter une.</div>';
+    } else {
+      var sorted = m.tx.slice().sort(function(a,b){ return b.ts - a.ts; });
+      list.innerHTML = sorted.map(function(t){
+        var cat = CATS[t.cat] || CATS.autre_depense;
+        var sign = t.type==='revenu' ? '+' : '-';
+        var cls = t.type==='revenu' ? 'pos' : 'neg';
+        return '<div class="row-card" data-id="'+t.id+'">'+
+          '<div class="left">'+
+            '<div class="icon '+cat.cls+'">'+(ICONS[t.cat]||'?')+'</div>'+
+            '<div><div class="name">'+cat.label+'</div>'+(t.note?'<div class="sub">'+escapeHtml(t.note)+'</div>':'')+'</div>'+
+          '</div>'+
+          '<div class="amount '+cls+'">'+sign+fmt(t.amount)+'</div>'+
+        '</div>';
+      }).join('');
+    }
+
+    renderReminders();
+  }
+
+  function escapeHtml(s){
+    var d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+  }
+
+  function renderReminders(){
+    var r = state.reminders;
+    var card = document.getElementById('remindersCard');
+    card.innerHTML =
+      '<div class="r-row">'+
+        '<div><div class="r-name">Rappel paiement loyer</div><div class="r-sub">Te prévenir les mois où le loyer tombe</div></div>'+
+        '<button class="switch '+(r.rentReminder?'on':'')+'" data-key="rentReminder"><span class="knob"></span></button>'+
+      '</div>'+
+      '<div class="r-row">'+
+        '<div><div class="r-name">Rappel dépenses quotidiennes</div><div class="r-sub">Te rappeler de noter tes dépenses chaque jour</div></div>'+
+        '<button class="switch '+(r.dailyReminder?'on':'')+'" data-key="dailyReminder"><span class="knob"></span></button>'+
+      '</div>';
+  }
+
+  document.getElementById('remindersCard').addEventListener('click', function(e){
+    var btn = e.target.closest('.switch');
+    if(!btn) return;
+    var key = btn.getAttribute('data-key');
+    state.reminders[key] = !state.reminders[key];
+    saveAll();
+    renderReminders();
+    if(state.reminders[key] && 'Notification' in window){
+      Notification.requestPermission();
+    }
+    showToast(state.reminders[key] ? 'Rappel activé' : 'Rappel désactivé');
+  });
+
+  document.getElementById('prevMonth').addEventListener('click', function(){
+    curKey = shiftMonth(curKey, -1); render();
+  });
+  document.getElementById('nextMonth').addEventListener('click', function(){
+    curKey = shiftMonth(curKey, 1); render();
+  });
+
+  var fab = document.getElementById('fabAdd');
+  var form = document.getElementById('addForm');
+  var curType = 'depense';
+
+  function refreshCatOptions(){
+    var sel = document.getElementById('txCat');
+    sel.innerHTML = '';
+    Object.keys(CATS).forEach(function(key){
+      var c = CATS[key];
+      if(c.type !== curType) return;
+      var opt = document.createElement('option');
+      opt.value = key; opt.textContent = c.label;
+      sel.appendChild(opt);
+    });
+  }
+
+  fab.addEventListener('click', function(){
+    form.classList.toggle('open');
+    if(form.classList.contains('open')){
+      refreshCatOptions();
+      form.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+  });
+  document.getElementById('cancelAdd').addEventListener('click', function(){
+    form.classList.remove('open');
+  });
+
+  document.getElementById('typeToggle').addEventListener('click', function(e){
+    var btn = e.target.closest('button');
+    if(!btn) return;
+    curType = btn.getAttribute('data-type');
+    document.querySelectorAll('#typeToggle button').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    refreshCatOptions();
+  });
+
+  document.getElementById('saveTx').addEventListener('click', function(){
+    var cat = document.getElementById('txCat').value;
+    var amount = parseFloat(document.getElementById('txAmount').value);
+    var note = document.getElementById('txNote').value.trim();
+    if(!amount || amount<=0){
+      showToast('Entre un montant valide');
+      return;
+    }
+    var m = ensureMonth(curKey);
+    m.tx.push({
+      id: 't'+Date.now(),
+      type: curType,
+      cat: cat,
+      amount: amount,
+      note: note,
+      ts: Date.now()
+    });
+    saveAll();
+    document.getElementById('txAmount').value='';
+    document.getElementById('txNote').value='';
+    form.classList.remove('open');
+    render();
+    showToast('Transaction enregistrée');
+  });
+
+  document.getElementById('txList').addEventListener('click', function(e){
+    var row = e.target.closest('.row-card');
+    if(!row) return;
+    var id = row.getAttribute('data-id');
+    if(confirm('Supprimer cette transaction ?')){
+      var m = ensureMonth(curKey);
+      m.tx = m.tx.filter(function(t){ return t.id !== id; });
+      saveAll();
+      render();
+    }
+  });
+
+  loadAll();
+})();
+</script>
+</body>
+</html>
